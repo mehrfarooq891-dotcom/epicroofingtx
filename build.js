@@ -13,7 +13,8 @@ function transformHtml(html, rel){
   const file = rel.split(path.sep).join('/');
   if(file === 'components.html') return html;
   const isWrite = /(^|\/)write-for-us\.html$/.test(file);
-  const isCommercial = /commercial/.test(file);
+  const isCommercial = file === 'commercial-roofing-houston.html';
+  const isCommercialBlog = /blog\/.*commercial/.test(file);
   html = html.replace(/"aggregateRating"\s*:\s*\{[^{}]*\}\s*,?/g, '');
   html = html.replace(/"@type"(\s*:\s*)"(RoofingContractor|LocalBusiness|GeneralContractor|HomeAndConstructionBusiness)"/g, '"@type"$1"Organization"');
   html = html.replace(/Epic Roofing (&amp;|&) Construction( LLC)?/g, 'Epic Roofing TX');
@@ -33,13 +34,11 @@ function transformHtml(html, rel){
       return '<a ' + attrs + ' rel="sponsored nofollow noopener">';
     });
   }
-  if(isCommercial) html = setRobots(html, 'index, follow');
+  if(isCommercial) html = setRobots(html, 'noindex, follow');
+  if(isCommercialBlog) html = setRobots(html, 'index, follow');
   html = html.replace(/<p[^>]*>\s*<strong>Referral disclosure:<\/strong>[\s\S]*?<\/p>/gi, '');
   if(!/data-referral-disclosure/.test(html) && /(<form[\s>]|homeyou|leadconnector)/i.test(html)){
     html = html.replace(/(<form[\s>]|<iframe[^>]*(?:homeyou|leadconnector)[^>]*>)/i, DISCLOSURE + '$1');
-  }
-  if(file === 'index.html' && !/href="\/commercial-roofing-houston"/.test(html)){
-    html = html.replace(/<\/body>/i, '<p style="text-align:center;padding:16px"><a href="/commercial-roofing-houston">Commercial roofing in Houston</a></p></body>');
   }
   if(!/referral-cta-fixes/.test(html)) html = html.replace(/<\/head>/i, FIX_CSS + '</head>');
   return html;
@@ -47,11 +46,9 @@ function transformHtml(html, rel){
 function transformSitemap(xml){
   const locs = [];
   const re = /<loc>\s*([^<]+?)\s*<\/loc>/g; let m;
-  while((m = re.exec(xml)) !== null){ const u = m[1].trim(); if(!/write-for-us/.test(u) && locs.indexOf(u) === -1) locs.push(u); }
-  const commercial = 'https://www.epicroofingtx.com/commercial-roofing-houston';
-  if(locs.indexOf(commercial) === -1) locs.push(commercial);
+  while((m = re.exec(xml)) !== null){ const u = m[1].trim(); if(!/write-for-us|commercial-roofing-houston/.test(u) && locs.indexOf(u) === -1) locs.push(u); }
   const urls = locs.map(function(u){
-    const p = u === 'https://www.epicroofingtx.com/' ? '1.0' : (/commercial/.test(u) ? '0.9' : (/\/blog\//.test(u) ? '0.7' : '0.8'));
+    const p = u === 'https://www.epicroofingtx.com/' ? '1.0' : (/\/blog\//.test(u) ? '0.7' : '0.8');
     return '  <url>\n    <loc>' + u + '</loc>\n    <lastmod>2026-12-17</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>' + p + '</priority>\n  </url>';
   }).join('\n');
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>\n';
