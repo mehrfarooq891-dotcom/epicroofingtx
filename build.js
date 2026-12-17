@@ -4,7 +4,7 @@ const srcDir = process.cwd();
 const distDir = path.join(srcDir, 'dist');
 function ensureDir(dir){ if(!fs.existsSync(dir)) fs.mkdirSync(dir,{recursive:true}); }
 const DISCLOSURE = '<div class="referral-disclosure" data-referral-disclosure style="background:#fff7e6;border:1px solid #f0c36d;border-radius:8px;padding:12px 16px;margin:0 0 16px;font-size:14px;line-height:1.5;color:#333;"><strong>Referral disclosure:</strong> Epic Roofing TX is a referral service, not a roofing contractor. We connect homeowners with independent local roofing contractors, and we may receive a referral fee. Verify any contractor\'s license and insurance before hiring.</div>';
-const FIX_CSS = '<style id="referral-cta-fixes">.sticky-call-btn{display:none!important}.mobile-sticky-bar{display:none!important}@media(max-width:768px){.sticky-call-btn{display:flex!important;align-items:center;justify-content:center;min-height:48px;min-width:48px;padding:12px 22px}body{padding-bottom:80px}}button,.btn,input,select,textarea{min-height:48px}nav a,footer a,.nav-links a,.mobile-nav a{display:inline-flex;align-items:center;min-height:48px;padding-top:8px;padding-bottom:8px}.hamburger,.menu-toggle{min-width:48px;min-height:48px}</style>';
+const FIX_CSS = '<style id="referral-cta-fixes">.sticky-call-btn,#global-call-widget,#mobile-sticky-cta-bar,.mobile-sticky-bar,a[aria-label="Call Epic Roofing"]{display:none!important}@media(max-width:768px){#global-call-widget{display:block!important}.sticky-call-btn,a[aria-label="Call Epic Roofing"]{display:flex!important;align-items:center;justify-content:center;min-height:48px;min-width:48px;padding:12px 22px}body{padding-bottom:80px}}button,.btn,input,select,textarea{min-height:48px}footer a,.mobile-nav a{display:inline-flex;align-items:center;min-height:48px;padding-top:8px;padding-bottom:8px}.hamburger,.menu-toggle{min-width:48px;min-height:48px}</style>';
 function setRobots(html, value){
   if(/<meta[^>]+name=["']robots["'][^>]*>/i.test(html)) return html.replace(/<meta[^>]+name=["']robots["'][^>]*>/i, '<meta name="robots" content="'+value+'">');
   return html.replace(/<\/head>/i, '<meta name="robots" content="'+value+'"></head>');
@@ -16,8 +16,9 @@ function transformHtml(html, rel){
   const isCommercial = /commercial/.test(file);
   html = html.replace(/"aggregateRating"\s*:\s*\{[^{}]*\}\s*,?/g, '');
   html = html.replace(/"@type"(\s*:\s*)"(RoofingContractor|LocalBusiness|GeneralContractor|HomeAndConstructionBusiness)"/g, '"@type"$1"Organization"');
-  html = html.replace(/Epic Roofing & Construction LLC/g, 'Epic Roofing TX');
-  html = html.replace(/Houston Roofing Company/g, 'Houston Roofing Referral Service');
+  html = html.replace(/Epic Roofing (&amp;|&) Construction( LLC)?/g, 'Epic Roofing TX');
+  html = html.replace(/Houston Roofing (Company|Contractor)/g, 'Houston Roofing Referral Service');
+  html = html.replace(/ROOFING CONTRACTOR IN HOUSTON/g, 'ROOFING HELP IN HOUSTON');
   if(!/referral service connecting homeowners/i.test(html)){
     html = html.replace(/"@type"\s*:\s*"Organization"\s*,/, '"@type": "Organization", "description": "Referral service connecting homeowners with independent local roofing contractors. Epic Roofing TX is not a roofing contractor.",');
   }
@@ -26,6 +27,7 @@ function transformHtml(html, rel){
     html = setRobots(html, 'noindex, follow');
     html = html.replace(/dofollow/gi, 'sponsored/nofollow');
     html = html.replace(/followed link/gi, 'sponsored/nofollow link');
+    html = html.replace(/Natural, in-content anchor text/g, 'Natural anchor text; paid links use rel="sponsored nofollow"');
     html = html.replace(/<a\s+([^>]*href="https?:\/\/(?!www\.epicroofingtx\.com|epicroofingtx\.com)[^"]*"[^>]*)>/gi, function(m, attrs){
       if(/rel="[^"]*"/i.test(attrs)) return '<a ' + attrs.replace(/rel="[^"]*"/i, 'rel="sponsored nofollow noopener"') + '>';
       return '<a ' + attrs + ' rel="sponsored nofollow noopener">';
