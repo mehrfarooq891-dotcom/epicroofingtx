@@ -73,3 +73,44 @@ function copyFolderRecursive(src, dest){
 require('./update_blog_sections.js');
 copyFolderRecursive(srcDir, distDir);
 console.log('Build complete');
+
+// 2026-12-18 ChatGPT mistakes fix: contractor presentation, schema, commercial noindex, Formspree placeholder.
+(function(){
+  var commercial={'commercial-roofing-houston.html':1,'roof-repair-houston.html':1,'roof-replacement-houston.html':1,'insurance-claim-roofing-houston.html':1,'katy-roofing-contractor.html':1};
+  function fixHtml(html,file){
+    html=html.replace(/Roofing Contractor in Houston,? TX/gi,'Houston Roofing Information and Contractor Referral Service');
+    html=html.replace(/Roofing Contractor in Houston/gi,'Houston Roofing Referral Service');
+    html=html.replace(/same-day emergency service/gi,'referral help for urgent roofing problems');
+    html=html.replace(/Same-Day Emergency/g,'Urgent Roofing Help');
+    html=html.replace(/We are roofing contractors/gi,'We are a roofing information and contractor referral service');
+    html=html.replace(/our (?:own )?(?:installers|crews|roofers)/gi,'independent local roofing contractors');
+    html=html.replace(/10-year workmanship warranty/gi,'warranty terms provided by the independent contractor you hire');
+    html=html.replace(/lifetime warranty/gi,'warranty terms provided by the independent contractor you hire');
+    html=html.replace(/"@type"(\s*:\s*)"(RoofingContractor|LocalBusiness|GeneralContractor|HomeAndConstructionBusiness)"/g,'"@type"$1"Organization"');
+    html=html.replace(/"aggregateRating"\s*:\s*\{[^{}]*\}\s*,?/g,'');
+    html=html.replace(/action="https:\/\/formspree\.io\/f\/YOUR_FORM_ID"[^>]*/gi,'action="mailto:epicroofinghouston@gmail.com?subject=Epic%20Roofing%20TX%20referral%20request" method="post" enctype="text/plain"');
+    html=html.replace(/Request My Free Estimate/gi,'Email My Roofing Request');
+    if(commercial[file]) html=setRobots(html,'noindex, follow');
+    return html;
+  }
+  function walk(dir){
+    fs.readdirSync(dir,{withFileTypes:true}).forEach(function(entry){
+      var p=path.join(dir,entry.name);
+      if(entry.isDirectory()) walk(p);
+      else if(/\.html$/i.test(entry.name)) fs.writeFileSync(p,fixHtml(fs.readFileSync(p,'utf8'),entry.name));
+    });
+  }
+  walk(distDir);
+  var sm=path.join(distDir,'sitemap.xml');
+  if(fs.existsSync(sm)){
+    var xml=fs.readFileSync(sm,'utf8');
+    xml=xml.replace(/\s*<url>[\s\S]*?<\/url>/g,function(block){
+      return /(commercial-roofing-houston|roof-repair-houston|roof-replacement-houston|insurance-claim-roofing-houston|katy-roofing-contractor)/.test(block)?'':block;
+    });
+    xml=xml.replace(/<lastmod>[^<]+<\/lastmod>/g,'<lastmod>2026-12-18</lastmod>');
+    fs.writeFileSync(sm,xml);
+  }
+  console.log('2026-12-18 Epic fixes applied');
+})();
+
+(function(){function walk(d){fs.readdirSync(d,{withFileTypes:true}).forEach(function(e){var p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(/\.html$/i.test(e.name)){var h=fs.readFileSync(p,'utf8');h=h.replace(/experienced roofing contractor/gi,'roofing information and contractor referral service').replace(/top-rated Houston roofing contractor/gi,'Houston roofing referral service').replace(/EXPERIENCED INSTALLER/g,'INDEPENDENT CONTRACTOR REFERRALS').replace(/We dispatch local crews/gi,'We connect you with independent local contractors').replace(/dispatch local crews/gi,'connect you with independent local contractors').replace(/our written 10-year contractor workmanship guarantee/gi,'the independent contractor written workmanship guarantee');fs.writeFileSync(p,h);}});}walk(distDir);})();
