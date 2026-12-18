@@ -10,6 +10,5 @@ Houston, TX roofing contractor.
 
 ## Epic Roofing TX Extension
 
-- [Epic Roofing TX Extension on Chrome Web Store](https://chromewebstore.google.com/detail/epic-roofing-tx/dpibokdfhilpdlkcgigielbifkmbbojg)
+- [Epic Roofing TX Extension on Chrome Web Store](https://chromewebstore.google.com/detail/epic-roofing-tx/dpibokdfhilpdlkcgiielbifkmbbojgf)
 - [Epic Roofing TX Extension on Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/epic-roofing-tx-%E2%80%94-roof-si/nafkldceandgohmajdhghegckmopafaf)
-- [Epic Roofing TX Extension on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/epic-roofing-tx/)
