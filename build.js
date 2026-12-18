@@ -112,3 +112,5 @@ console.log('Build complete');
   }
   console.log('2026-12-18 Epic fixes applied');
 })();
+
+(function(){function walk(d){fs.readdirSync(d,{withFileTypes:true}).forEach(function(e){var p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(/\.html$/i.test(e.name)){var h=fs.readFileSync(p,'utf8');h=h.replace(/experienced roofing contractor/gi,'roofing information and contractor referral service').replace(/top-rated Houston roofing contractor/gi,'Houston roofing referral service').replace(/EXPERIENCED INSTALLER/g,'INDEPENDENT CONTRACTOR REFERRALS').replace(/We dispatch local crews/gi,'We connect you with independent local contractors').replace(/dispatch local crews/gi,'connect you with independent local contractors').replace(/our written 10-year contractor workmanship guarantee/gi,'the independent contractor written workmanship guarantee');fs.writeFileSync(p,h);}});}walk(distDir);})();
