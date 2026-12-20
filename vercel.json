@@ -184,7 +184,7 @@
       "permanent": true
     },
     {
-      "source": "/spring-tx-roofing-contractor.html",
+      "source": "/roofing-contractors-spring-tx", "destination": "/spring-tx-roofing-contractor", "permanent": true }, { "source": "/roofing-contractors-spring-tx.html", "destination": "/spring-tx-roofing-contractor", "permanent": true }, { "source": "/spring-tx-roofing-contractor.html",
       "destination": "/spring-tx-roofing-contractor",
       "permanent": true
     },
