@@ -12,7 +12,7 @@ jobs:
         run: |
           node generate_epic_14.js
           python3 - <<'PY'
-          import re
+          import os
           files=['benefits-of-a-new-roof-houston.html','shingle-roof-repair-houston.html','how-to-compare-roofing-estimates-houston.html','how-to-choose-roof-shingle-colors-houston.html','roof-inspection-report-houston.html','how-long-does-roof-replacement-take-houston.html','north-houston-roofing-contractor.html','bellaire-tx-roofing-contractor.html','cinco-ranch-roofing-contractor.html','memorial-houston-roofing-contractor.html','south-houston-roofing-contractor.html']
           for f in files:
            s=open(f).read()
@@ -26,14 +26,16 @@ jobs:
            s=s.replace('<section class="section">','<section style="padding:36px 0 64px">')
            s=s.replace('class="btn btn-secondary"','style="background:#161B22;color:#fff;padding:14px 22px;border-radius:8px;font-weight:800;text-decoration:none;display:inline-block;border:2px solid #161B22"')
            open(f,'w').write(s)
-          sm=open('sitemap.xml').read()
-          for slug in ['shingle-roof-repair-houston','katy-roofing-contractor']:
-           if '/'+slug+'<' not in sm and '/'+slug+'</loc>' not in sm:
-            sm=sm.replace('</urlset>','<url><loc>https://www.epicroofingtx.com/'+slug+'</loc><lastmod>2027-01-02</lastmod></url></urlset>')
-          open('sitemap.xml','w').write(sm)
+          for path in ['sitemap.xml','public/sitemap.xml','public/page-sitemap.xml','public/service-sitemap.xml']:
+           if not os.path.exists(path): continue
+           sm=open(path).read()
+           for slug in ['shingle-roof-repair-houston','katy-roofing-contractor']:
+            if '/'+slug+'</loc>' not in sm:
+             sm=sm.replace('</urlset>','<url><loc>https://www.epicroofingtx.com/'+slug+'</loc><lastmod>2027-01-02</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url></urlset>')
+           open(path,'w').write(sm)
           PY
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add -A
-          git commit -m "Fix secondary button contrast and sitemap entries" || echo "no changes"
+          git commit -m "Add shingle and Katy to public sitemap, fix button contrast" || echo "no changes"
           git push
