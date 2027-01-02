@@ -12,23 +12,28 @@ jobs:
         run: |
           node generate_epic_14.js
           python3 - <<'PY'
-          import glob,re
+          import re
           files=['benefits-of-a-new-roof-houston.html','shingle-roof-repair-houston.html','how-to-compare-roofing-estimates-houston.html','how-to-choose-roof-shingle-colors-houston.html','roof-inspection-report-houston.html','how-long-does-roof-replacement-take-houston.html','north-houston-roofing-contractor.html','bellaire-tx-roofing-contractor.html','cinco-ranch-roofing-contractor.html','memorial-houston-roofing-contractor.html','south-houston-roofing-contractor.html']
           for f in files:
            s=open(f).read()
            s=s.replace('<header class="site-header">','<header style="background:#161B22;padding:18px 0">')
            s=s.replace('class="logo"','style="color:#fff;font-size:28px;font-weight:800;text-decoration:none"')
            s=s.replace('<nav class="main-nav">','<nav style="display:inline-flex;gap:22px;margin:0 28px;flex-wrap:wrap">')
-           s=re.sub(r'<nav style="([^"]+)">',r'<nav style="\1">',s)
            for a in ['Services','Service Areas','Costs','Contact']:
             s=s.replace('>'+a+'</a>',' style="color:#fff;text-decoration:none;font-weight:700">'+a+'</a>')
            s=s.replace('class="header-cta"','style="background:#E2900F;color:#161B22;padding:12px 18px;border-radius:8px;font-weight:800;text-decoration:none;display:inline-block"')
            s=s.replace('<section class="hero">','<section style="background:#F5F3EE;padding:56px 0 36px">')
            s=s.replace('<section class="section">','<section style="padding:36px 0 64px">')
+           s=s.replace('class="btn btn-secondary"','style="background:#161B22;color:#fff;padding:14px 22px;border-radius:8px;font-weight:800;text-decoration:none;display:inline-block;border:2px solid #161B22"')
            open(f,'w').write(s)
+          sm=open('sitemap.xml').read()
+          for slug in ['shingle-roof-repair-houston','katy-roofing-contractor']:
+           if '/'+slug+'<' not in sm and '/'+slug+'</loc>' not in sm:
+            sm=sm.replace('</urlset>','<url><loc>https://www.epicroofingtx.com/'+slug+'</loc><lastmod>2027-01-02</lastmod></url></urlset>')
+          open('sitemap.xml','w').write(sm)
           PY
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add -A
-          git commit -m "Fix Epic new page header design" || echo "no changes"
+          git commit -m "Fix secondary button contrast and sitemap entries" || echo "no changes"
           git push
