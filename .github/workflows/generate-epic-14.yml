@@ -1,0 +1,19 @@
+name: Generate Epic 14
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate pages
+        run: |
+          sed -i "s/jersey-village-roofing-contractor/jersey-village-tx-roofing-contractor/; s/magnolia-roofing-contractor/magnolia-tx-roofing-contractor/" generate_epic_14.js
+          node generate_epic_14.js
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Publish Epic 6 topics and 5 new area pages, sitemap and llms" || echo "no changes"
+          git push
